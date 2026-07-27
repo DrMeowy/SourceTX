@@ -25,8 +25,15 @@ Open this folder in VS Code with PlatformIO and build or upload the
   checksum-protected in NVS with last-known-good backup recovery.
 - CRSF transport health and standard link/battery telemetry decoding are kept
   outside the protected 250 Hz channel transmitter.
-- Flash is divided into two 1.81 MiB application slots so a future authenticated
-  updater can stage a release without overwriting the running firmware.
+- The OTA build uses two 1.81 MiB application slots so a signed release can be
+  staged without overwriting the running firmware.
+
+## Releases
+
+GitHub Actions builds both the lean USB image and the signed OTA image. Stable
+OTA binaries are immutable GitHub Release assets; `stable.json` is the compact
+machine-readable update manifest. See `docs/OTA_RELEASES.md` before publishing
+or rotating release keys.
 
 Read `docs/ENGINEERING_RULES.md` before changing CRSF or adding large modules.
 The current feature/status summary is in `docs/CURRENT_STATUS.md`.
