@@ -423,7 +423,7 @@ static bool activateDashboardAction(int action) {
 
         case UI_GLOBAL_ACTION_DASHBOARD_TIMER_SETTINGS:
             dashboardQuickReturn = true;
-            ModelTimerEditor_openFromTransmitterList(1);
+            ModelTimerEditor_openFromTransmitterList(0);
             return true;
 
         case UI_GLOBAL_ACTION_DASHBOARD_CLOCK:
@@ -1251,7 +1251,7 @@ static void modelTimerEditorNavigateCallback(UiScreen destination) {
     }
     currentScreen = destination;
     if (destination == SCREEN_SETTINGS_TRANSMITTER) {
-        selectedIndex = 1;
+        selectedIndex = 0;
         settingsCategoryFocused = false;
     }
     showCurrentScreen();
@@ -1271,7 +1271,7 @@ static void dateTimeEditorNavigateCallback(UiScreen destination) {
     }
     currentScreen = destination;
     if (destination == SCREEN_SETTINGS_TRANSMITTER) {
-        selectedIndex = 12;
+        selectedIndex = 11;
         settingsCategoryFocused = false;
     }
     showCurrentScreen();

@@ -13,6 +13,7 @@
 #include <time.h>
 
 #include "FirmwareInfo.h"
+#include "Debug.h"
 #include "SourceTxUpdateKey.h"
 #include "SourceTxUpdateTlsRoots.h"
 
@@ -236,6 +237,16 @@ bool performDownload(
     const esp_err_t result = esp_http_client_perform(client);
     const int statusCode = esp_http_client_get_status_code(client);
     esp_http_client_cleanup(client);
+
+    if (result != ESP_OK || context.failed || statusCode != 200) {
+        DEBUG_PRINTF(
+            "[UPDATE] HTTPS failed: err=%s (0x%x), status=%d, bytes=%u\n",
+            esp_err_to_name(result),
+            (unsigned)result,
+            statusCode,
+            (unsigned)context.received
+        );
+    }
 
     if (context.flashWriteFailed) {
         setError(error, errorSize, "Firmware flash write failed");

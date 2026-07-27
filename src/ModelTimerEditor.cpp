@@ -114,7 +114,7 @@ void ModelTimerEditor_setActiveModelIndex(uint8_t index) {
 }
 
 bool ModelTimerEditor_openFromTransmitterList(int itemIndex) {
-    if (itemIndex != 1) return false;
+    if (itemIndex != 0) return false;
     loadWorking();
     selected = 0;
     navigate(SCREEN_MODEL_TIMER_SETTINGS);

@@ -5,7 +5,6 @@
 
 enum SystemSettingValueKind : uint8_t {
     SYSTEM_VALUE_NONE = 0,
-    SYSTEM_VALUE_UNITS,
     SYSTEM_VALUE_SWITCH_A,
     SYSTEM_VALUE_SWITCH_B,
     SYSTEM_VALUE_SPLASH_ENABLED,
@@ -20,7 +19,6 @@ enum SystemSettingValueKind : uint8_t {
     SYSTEM_VALUE_KEY_FEEDBACK
 };
 
-void SystemSettingsView_showSystem(const TransmitterSettings &settings, int selected);
 void SystemSettingsView_showSwitches(const TransmitterSettings &settings, int selected);
 void SystemSettingsView_showBoot(const TransmitterSettings &settings, int selected);
 void SystemSettingsView_showTheme(

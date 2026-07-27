@@ -37,10 +37,11 @@ The firmware is streamed into the inactive slot and is accepted only after its
 size, SHA-256 digest, and P-256 ECDSA signature all validate.
 
 HTTPS uses the compact root set in `include/SourceTxUpdateTlsRoots.h` instead of
-the ESP-IDF all-purpose CA bundle. It currently trusts GitHub's Sectigo E46 root
-(expires 2046) and the release CDN's ISRG Root X1 (expires 2035). Revalidate and
-rotate these public roots if GitHub changes either TLS chain; never disable
-certificate or hostname validation to work around a chain change.
+the ESP-IDF all-purpose CA bundle. It trusts GitHub's Sectigo E46 root (expires
+2046), USERTrust ECC for GitHub's cross-signed E46 path (expires 2038), and the
+release CDN's ISRG Root X1 (expires 2035). Revalidate and rotate these public
+roots if GitHub changes either TLS chain; never disable certificate or hostname
+validation to work around a chain change.
 
 ## Public download requirement
 

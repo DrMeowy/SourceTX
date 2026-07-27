@@ -138,7 +138,7 @@ void DateTimeEditor_begin(
 }
 
 bool DateTimeEditor_openFromTransmitterList(int itemIndex) {
-    if (itemIndex != 12) return false;
+    if (itemIndex != 11) return false;
     openEditor(SCREEN_SETTINGS_TRANSMITTER);
     return true;
 }

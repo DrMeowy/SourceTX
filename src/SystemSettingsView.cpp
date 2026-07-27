@@ -4,7 +4,6 @@
 
 #include "FeedbackController.h"
 #include "FirmwareInfo.h"
-#include "FeedbackController.h"
 #include "UiManager.h"
 
 namespace {
@@ -13,10 +12,6 @@ const UiValueEditorActions VALUE_ACTIONS = {"-", "", "+"};
 
 const char *onOff(bool enabled) {
     return enabled ? "ON" : "OFF";
-}
-
-const char *unitName(UnitSystem units) {
-    return units == UNIT_SYSTEM_IMPERIAL ? "IMPERIAL" : "METRIC";
 }
 
 const char *themeName(UiThemeMode theme) {
@@ -41,20 +36,6 @@ void inactivityName(char *out, size_t size, uint8_t minutes) {
 }
 
 }  // namespace
-
-void SystemSettingsView_showSystem(
-    const TransmitterSettings &settings,
-    int selected
-) {
-    static char labels[1][40];
-    static const char *items[1];
-    snprintf(labels[0], sizeof(labels[0]), "UNITS  %s", unitName(settings.unitSystem));
-    items[0] = labels[0];
-    UiManager_showMenuList(
-        "SYSTEM SETTINGS", "LANGUAGE  ENGLISH",
-        items, 1, selected, "GLOBAL RADIO PREFERENCES"
-    );
-}
 
 void SystemSettingsView_showSwitches(
     const TransmitterSettings &settings,
@@ -145,10 +126,6 @@ void SystemSettingsView_showValue(
     bool showMeter = false;
 
     switch (kind) {
-        case SYSTEM_VALUE_UNITS:
-            snprintf(label, sizeof(label), "UNITS");
-            snprintf(value, sizeof(value), "%s", unitName(settings.unitSystem));
-            break;
         case SYSTEM_VALUE_SWITCH_A:
         case SYSTEM_VALUE_SWITCH_B: {
             const bool first = kind == SYSTEM_VALUE_SWITCH_A;

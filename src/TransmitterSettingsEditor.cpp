@@ -175,11 +175,11 @@ bool TransmitterSettingsEditor_ownsScreen(UiScreen screen) {
 
 bool TransmitterSettingsEditor_openFromList(int itemIndex) {
     UiScreen destination;
-    if (itemIndex == 7) destination = SCREEN_TX_BATTERY_SETTINGS;
-    else if (itemIndex == 8) destination = SCREEN_TX_DISPLAY_SETTINGS;
-    else if (itemIndex == 9) destination = SCREEN_TX_DIAGNOSTICS;
-    else if (itemIndex == 10) destination = SCREEN_TX_ALERT_HISTORY;
-    else if (itemIndex == 11) destination = SCREEN_TX_ABOUT;
+    if (itemIndex == 6) destination = SCREEN_TX_BATTERY_SETTINGS;
+    else if (itemIndex == 7) destination = SCREEN_TX_DISPLAY_SETTINGS;
+    else if (itemIndex == 8) destination = SCREEN_TX_DIAGNOSTICS;
+    else if (itemIndex == 9) destination = SCREEN_TX_ALERT_HISTORY;
+    else if (itemIndex == 10) destination = SCREEN_TX_ABOUT;
     else return false;
     lastListIndex = itemIndex;
     selected = 0;

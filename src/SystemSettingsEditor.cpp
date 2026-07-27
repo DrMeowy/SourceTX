@@ -20,7 +20,7 @@ UiAccentColor workingAccent = UI_ACCENT_BLUE;
 int selected = 0;
 int lastListIndex = 0;
 SystemSettingValueKind valueKind = SYSTEM_VALUE_NONE;
-UiScreen valueReturnScreen = SCREEN_TX_SYSTEM_SETTINGS;
+UiScreen valueReturnScreen = SCREEN_TX_SWITCH_SETTINGS;
 bool dirty = false;
 
 void navigate(UiScreen screen) {
@@ -71,7 +71,6 @@ void openValue(SystemSettingValueKind kind, UiScreen returnScreen) {
 void adjustValue(int direction);
 
 int rowCount(UiScreen screen) {
-    if (screen == SCREEN_TX_SYSTEM_SETTINGS) return 1;
     if (screen == SCREEN_TX_SWITCH_SETTINGS) return 2;
     if (screen == SCREEN_TX_BOOT_SETTINGS) return 2;
     if (screen == SCREEN_TX_THEME_SETTINGS) return 2;
@@ -81,12 +80,7 @@ int rowCount(UiScreen screen) {
 }
 
 void activateRow(UiScreen screen, int row) {
-    if (screen == SCREEN_TX_SYSTEM_SETTINGS) {
-        if (row == 0) {
-            valueKind = SYSTEM_VALUE_UNITS;
-            adjustValue(1);
-        }
-    } else if (screen == SCREEN_TX_SWITCH_SETTINGS) {
+    if (screen == SCREEN_TX_SWITCH_SETTINGS) {
         if (row == 0) {
             valueKind = SYSTEM_VALUE_SWITCH_A;
             adjustValue(1);
@@ -162,11 +156,6 @@ void cycleSwitch(SwitchFunction &function, int direction) {
 
 void adjustValue(int direction) {
     switch (valueKind) {
-        case SYSTEM_VALUE_UNITS:
-            working.unitSystem = working.unitSystem == UNIT_SYSTEM_METRIC
-                ? UNIT_SYSTEM_IMPERIAL
-                : UNIT_SYSTEM_METRIC;
-            break;
         case SYSTEM_VALUE_SWITCH_A:
             cycleSwitch(working.switchAFunction, direction);
             break;
@@ -241,8 +230,7 @@ void SystemSettingsEditor_begin(
 }
 
 bool SystemSettingsEditor_ownsScreen(UiScreen screen) {
-    return screen == SCREEN_TX_SYSTEM_SETTINGS ||
-        screen == SCREEN_TX_SWITCH_SETTINGS ||
+    return screen == SCREEN_TX_SWITCH_SETTINGS ||
         screen == SCREEN_TX_BOOT_SETTINGS ||
         screen == SCREEN_TX_THEME_SETTINGS ||
         screen == SCREEN_TX_ALARM_SETTINGS ||
@@ -252,12 +240,11 @@ bool SystemSettingsEditor_ownsScreen(UiScreen screen) {
 
 bool SystemSettingsEditor_openFromList(int itemIndex) {
     UiScreen destination;
-    if (itemIndex == 0) destination = SCREEN_TX_SYSTEM_SETTINGS;
-    else if (itemIndex == 2) destination = SCREEN_TX_SWITCH_SETTINGS;
-    else if (itemIndex == 3) destination = SCREEN_TX_BOOT_SETTINGS;
-    else if (itemIndex == 4) destination = SCREEN_TX_THEME_SETTINGS;
-    else if (itemIndex == 5) destination = SCREEN_TX_ALARM_SETTINGS;
-    else if (itemIndex == 6) destination = SCREEN_TX_FEEDBACK_SETTINGS;
+    if (itemIndex == 1) destination = SCREEN_TX_SWITCH_SETTINGS;
+    else if (itemIndex == 2) destination = SCREEN_TX_BOOT_SETTINGS;
+    else if (itemIndex == 3) destination = SCREEN_TX_THEME_SETTINGS;
+    else if (itemIndex == 4) destination = SCREEN_TX_ALARM_SETTINGS;
+    else if (itemIndex == 5) destination = SCREEN_TX_FEEDBACK_SETTINGS;
     else return false;
 
     lastListIndex = itemIndex;
@@ -272,9 +259,7 @@ int SystemSettingsEditor_lastListIndex() {
 }
 
 void SystemSettingsEditor_render(UiScreen screen) {
-    if (screen == SCREEN_TX_SYSTEM_SETTINGS) {
-        SystemSettingsView_showSystem(working, selected);
-    } else if (screen == SCREEN_TX_SWITCH_SETTINGS) {
+    if (screen == SCREEN_TX_SWITCH_SETTINGS) {
         SystemSettingsView_showSwitches(working, selected);
     } else if (screen == SCREEN_TX_BOOT_SETTINGS) {
         SystemSettingsView_showBoot(working, selected);
@@ -298,7 +283,6 @@ void SystemSettingsEditor_handleBack(UiScreen screen) {
         commitThemePreference();
         navigate(SCREEN_SETTINGS_TRANSMITTER);
     } else if (
-        screen == SCREEN_TX_SYSTEM_SETTINGS ||
         screen == SCREEN_TX_SWITCH_SETTINGS ||
         screen == SCREEN_TX_BOOT_SETTINGS ||
         screen == SCREEN_TX_ALARM_SETTINGS ||
@@ -364,7 +348,6 @@ void SystemSettingsEditor_handleTouch(UiScreen screen, int itemOrAction) {
     }
     if (itemOrAction == UI_GLOBAL_ACTION_SAVE) {
         if (
-            screen == SCREEN_TX_SYSTEM_SETTINGS ||
             screen == SCREEN_TX_SWITCH_SETTINGS ||
             screen == SCREEN_TX_BOOT_SETTINGS ||
             screen == SCREEN_TX_ALARM_SETTINGS ||

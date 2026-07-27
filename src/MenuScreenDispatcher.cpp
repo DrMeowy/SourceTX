@@ -39,8 +39,8 @@ const char *const advancedItems[] = {
 };
 
 const char *const transmitterItems[] = {
-    "System Settings", "Timer Settings", "Switch Settings", "Boot Settings",
-    "Theme Settings", "Alarm Settings", "Vibration Settings",
+    "Timer Settings", "Switch Settings", "Boot Settings", "Theme Settings",
+    "Alarm Settings", "Vibration Settings",
     "Battery Settings", "Display Settings", "Diagnostics", "Alert History",
     "About", "Date & Time"
 };
