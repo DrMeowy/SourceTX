@@ -17,7 +17,10 @@ on:
       - "v*"
 
 permissions:
-  contents: write
+  contents: read
+
+env:
+  UPDATE_REPOSITORY: DrMeowy/SourceTX-Updates
 
 jobs:
   signed-release:
@@ -45,13 +48,18 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "tag=v$version" >> "$GITHUB_OUTPUT"
 
-      - name: Require release signing key
+      - name: Require release credentials
         env:
           SIGNING_KEY: ${{ secrets.SOURCETX_SIGNING_KEY_PEM }}
+          RELEASE_TOKEN: ${{ secrets.SOURCETX_RELEASE_TOKEN }}
         shell: bash
         run: |
           if [[ -z "$SIGNING_KEY" ]]; then
             echo "Repository secret SOURCETX_SIGNING_KEY_PEM is not configured." >&2
+            exit 1
+          fi
+          if [[ -z "$RELEASE_TOKEN" ]]; then
+            echo "Repository secret SOURCETX_RELEASE_TOKEN is not configured." >&2
             exit 1
           fi
           install -m 700 -d "$RUNNER_TEMP/sourcetx-signing"
@@ -82,19 +90,19 @@ jobs:
             --version "$VERSION" \
             --firmware "dist/$firmware" \
             --signature "$signature" \
-            --repository "${{ github.repository }}" \
+            --repository "$UPDATE_REPOSITORY" \
             --tag "$TAG" \
             --output dist/stable.json
 
       - name: Publish GitHub release
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.SOURCETX_RELEASE_TOKEN }}
           VERSION: ${{ steps.version.outputs.version }}
           TAG: ${{ steps.version.outputs.tag }}
           PRERELEASE: ${{ github.event_name == 'workflow_dispatch' && inputs.prerelease || false }}
         shell: bash
         run: |
-          if gh release view "$TAG" >/dev/null 2>&1; then
+          if gh release view "$TAG" --repo "$UPDATE_REPOSITORY" >/dev/null 2>&1; then
             echo "Release $TAG already exists; published firmware is immutable." >&2
             exit 1
           fi
@@ -102,4 +110,7 @@ jobs:
           if [[ "$PRERELEASE" == "true" ]]; then
             flags+=(--prerelease)
           fi
-          gh release create "$TAG" dist/* "${flags[@]}"
+          gh release create "$TAG" dist/* \
+            --repo "$UPDATE_REPOSITORY" \
+            --target main \
+            "${flags[@]}"

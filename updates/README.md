@@ -3,7 +3,7 @@
 Firmware binaries are published as immutable GitHub Release assets rather
 than committed to this directory. SourceTX checks the predictable manifest at:
 
-`https://github.com/DrMeowy/SourceTX/releases/latest/download/stable.json`
+`https://github.com/DrMeowy/SourceTX-Updates/releases/latest/download/stable.json`
 
 Each stable release contains:
 
