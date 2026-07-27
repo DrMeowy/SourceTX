@@ -37,7 +37,7 @@
 #include "FirmwareUpdateManager.h"
 #include "TelemetrySessionLogger.h"
 #include "FirmwareSelfTest.h"
-#include "SecureUpdatePortal.h"
+#include "SourceTxUpdater.h"
 
 #include "UiManager.h"
 #include "UiTheme.h"
@@ -102,7 +102,7 @@ void setup() {
     AlertCenter_begin();
     FirmwareUpdateManager_begin();
     TelemetrySessionLogger_begin();
-    SecureUpdatePortal_begin();
+    SourceTxUpdater_begin();
 
     // Start the protected real-time link before constructing the UI. Only the
     // explicitly requested module-boot grace is now 5 seconds; core, priority,
@@ -155,7 +155,7 @@ void loop() {
     TelemetrySessionLogger_update();
     FeedbackController_update();
     FirmwareUpdateManager_update();
-    SecureUpdatePortal_update();
+    SourceTxUpdater_update();
     UiManager_update();
 
     delay(UI_LOOP_DELAY_MS);

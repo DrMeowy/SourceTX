@@ -1,12 +1,12 @@
 {
   "channel": "stable",
-  "firmware_url": "https://github.com/DrMeowy/SourceTX-Updates/releases/download/v1.43/SourceTX-v1.43-esp32s3-st7796.bin",
+  "firmware_url": "https://github.com/DrMeowy/SourceTX-Updates/releases/download/v1.48/SourceTX-v1.48-esp32s3-st7796.bin",
   "hardware": "sourcetx-s3-st7796-ft6x36",
   "product": "SourceTX",
-  "release_url": "https://github.com/DrMeowy/SourceTX-Updates/releases/tag/v1.43",
+  "release_url": "https://github.com/DrMeowy/SourceTX-Updates/releases/tag/v1.48",
   "schema": 1,
   "sha256": "64 lowercase hexadecimal characters",
-  "signature_url": "https://github.com/DrMeowy/SourceTX-Updates/releases/download/v1.43/SourceTX-v1.43-esp32s3-st7796.bin.sig",
+  "signature_url": "https://github.com/DrMeowy/SourceTX-Updates/releases/download/v1.48/SourceTX-v1.48-esp32s3-st7796.bin.sig",
   "size": 1500000,
-  "version": "1.43"
+  "version": "1.48"
 }

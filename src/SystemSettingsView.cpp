@@ -3,9 +3,7 @@
 #include <stdio.h>
 
 #include "FeedbackController.h"
-#include "SecureUpdatePortal.h"
 #include "FirmwareInfo.h"
-#include "FirmwareUpdateManager.h"
 #include "FeedbackController.h"
 #include "UiManager.h"
 
@@ -134,52 +132,6 @@ void SystemSettingsView_showFeedback(
         "SOUND / VIBRATION",
         hardware.hardwareAvailable ? "HARDWARE READY" : "HARDWARE NOT FITTED",
         items, 5, selected, "NON-BLOCKING PRIORITY FEEDBACK"
-    );
-}
-
-void SystemSettingsView_showUpdate(int selected, bool confirmationArmed) {
-    const FirmwareUpdateCapabilities capabilities =
-        FirmwareUpdateManager_capabilities();
-    const SecureUpdateSnapshot portal = SecureUpdatePortal_snapshot();
-    static char labels[6][60];
-    static const char *items[6];
-    snprintf(labels[0], sizeof(labels[0]), "INSTALLED  v%s",
-        SOURCETX_FIRMWARE_VERSION);
-    snprintf(labels[1], sizeof(labels[1]), "USB  PLATFORMIO / FACTORY BIN");
-    if (!capabilities.wifiUpdateCompiled) {
-        snprintf(labels[2], sizeof(labels[2]), "APP STORAGE  SINGLE LARGE SLOT");
-        snprintf(labels[3], sizeof(labels[3]), "WI-FI / OTA  DISABLED IN BUILD");
-        snprintf(labels[4], sizeof(labels[4]), "RECOVERY  USB / FACTORY IMAGE");
-        snprintf(labels[5], sizeof(labels[5]), "UPDATE WITH USB / PLATFORMIO");
-    } else {
-        snprintf(labels[2], sizeof(labels[2]), "SLOTS  %s / BOOT %s",
-            capabilities.dualSlotLayout ? "DUAL" : "SINGLE",
-            capabilities.pendingBootValidation ? "VERIFYING" : "VALID");
-        snprintf(labels[3], sizeof(labels[3]), "SIGNING KEY  %s",
-            capabilities.signingKeyProvisioned ? "PROVISIONED" : "REQUIRED");
-        snprintf(labels[4], sizeof(labels[4]), "WI-FI PORTAL  %s",
-            portal.active ? "ACTIVE" :
-            (capabilities.wireless ? "SIGNED UPDATE READY"
-                                   : "UPDATE UNAVAILABLE"));
-        if (portal.active) {
-            snprintf(labels[5], sizeof(labels[5]), "STOP  %s / %s",
-                portal.ssid, portal.address);
-        } else {
-            snprintf(labels[5], sizeof(labels[5]), "%s",
-                confirmationArmed ? "TAP AGAIN: ENTER SAFE UPDATE MODE"
-                                  : "START SIGNED UPDATE PORTAL");
-        }
-    }
-    for (int row = 0; row < 6; row++) items[row] = labels[row];
-    UiManager_showMenuList(
-        "SOFTWARE UPDATE",
-        portal.active ? portal.password : portal.message,
-        items,
-        6,
-        selected,
-        capabilities.wifiUpdateCompiled
-            ? "MAINTENANCE MODE STOPS CRSF / SIGNATURE REQUIRED"
-            : "LEAN BUILD / WI-FI CODE PRESERVED FOR FUTURE HARDWARE"
     );
 }
 

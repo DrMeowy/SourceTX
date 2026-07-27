@@ -7,7 +7,9 @@ ExpressLRS module over CRSF.
 ## Build
 
 Open this folder in VS Code with PlatformIO and build or upload the
-`esp32s3_supermini` environment. Display configuration is compiled from
+`esp32s3_supermini_ota` production environment. The `esp32s3_supermini`
+environment is retained only as an emergency USB recovery image. Display
+configuration is compiled from
 `include/User_Setup.h`; product/version information lives in
 `include/FirmwareInfo.h`.
 

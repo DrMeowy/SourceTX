@@ -30,7 +30,6 @@ void SystemSettingsView_showTheme(
 );
 void SystemSettingsView_showAlarms(const TransmitterSettings &settings, int selected);
 void SystemSettingsView_showFeedback(const TransmitterSettings &settings, int selected);
-void SystemSettingsView_showUpdate(int selected, bool confirmationArmed);
 void SystemSettingsView_showValue(
     const TransmitterSettings &settings,
     SystemSettingValueKind kind

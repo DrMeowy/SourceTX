@@ -27,6 +27,21 @@ The transmitter must reject mismatched product/hardware identifiers, invalid
 sizes or hashes, older versions, and any firmware whose ECDSA signature does
 not validate against its embedded public key.
 
+## On-device flow
+
+The transmitter enters maintenance mode before enabling Wi-Fi, which inhibits
+CRSF channel transmission while leaving the user interface responsive. It then
+scans for a network, accepts the password through the touchscreen keyboard,
+checks the public stable manifest, and asks for confirmation before installing.
+The firmware is streamed into the inactive slot and is accepted only after its
+size, SHA-256 digest, and P-256 ECDSA signature all validate.
+
+HTTPS uses the compact root set in `include/SourceTxUpdateTlsRoots.h` instead of
+the ESP-IDF all-purpose CA bundle. It currently trusts GitHub's Sectigo E46 root
+(expires 2046) and the release CDN's ISRG Root X1 (expires 2035). Revalidate and
+rotate these public roots if GitHub changes either TLS chain; never disable
+certificate or hostname validation to work around a chain change.
+
 ## Public download requirement
 
 Never embed a GitHub access token in SourceTX firmware. The manifest,

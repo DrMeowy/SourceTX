@@ -2,7 +2,6 @@
 
 #include <Arduino.h>
 #include <Preferences.h>
-#include <stdio.h>
 #include <string.h>
 
 #include "FirmwareInfo.h"
@@ -50,6 +49,18 @@ int monthIndex(const char *name) {
         if (strncmp(name, MONTHS[index], 3) == 0) return index + 1;
     }
     return 1;
+}
+
+int decimalDigit(char value) {
+    return value >= '0' && value <= '9' ? value - '0' : 0;
+}
+
+int decimal2(const char *text) {
+    return decimalDigit(text[0]) * 10 + decimalDigit(text[1]);
+}
+
+int decimal4(const char *text) {
+    return decimal2(text) * 100 + decimal2(text + 2);
 }
 
 bool leapYear(int year) {
@@ -113,20 +124,13 @@ void apply(const DashboardClockSettings &settings) {
 }  // namespace
 
 void DashboardClock_begin() {
-    char month[4] = {0};
-    int day = 1;
-    int year = 2026;
-    int hour = 0;
-    int minute = 0;
-    int second = 0;
-    sscanf(SOURCETX_BUILD_DATE, "%3s %d %d", month, &day, &year);
-    sscanf(SOURCETX_BUILD_TIME, "%d:%d:%d", &hour, &minute, &second);
-    baseTime.year = year;
-    baseTime.month = monthIndex(month);
-    baseTime.day = day;
-    baseTime.hour = hour;
-    baseTime.minute = minute;
-    baseTime.second = second;
+    baseTime.year = decimal4(SOURCETX_BUILD_DATE + 7);
+    baseTime.month = monthIndex(SOURCETX_BUILD_DATE);
+    baseTime.day = decimalDigit(SOURCETX_BUILD_DATE[4]) * 10 +
+        decimalDigit(SOURCETX_BUILD_DATE[5]);
+    baseTime.hour = decimal2(SOURCETX_BUILD_TIME);
+    baseTime.minute = decimal2(SOURCETX_BUILD_TIME + 3);
+    baseTime.second = decimal2(SOURCETX_BUILD_TIME + 6);
     startedAtMs = millis();
 
     Preferences preferences;

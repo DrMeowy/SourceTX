@@ -21,6 +21,14 @@ void UiModelRenameView_show(
     uint8_t cursor,
     uint8_t maximumLength
 );
+void UiModelRenameView_showText(
+    const char *context,
+    const char *fieldName,
+    const char *text,
+    uint8_t cursor,
+    uint8_t maximumLength,
+    bool passwordMode
+);
 void UiModelRenameView_hide();
 
 #endif

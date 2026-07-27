@@ -12,7 +12,6 @@ void SystemSettingsEditor_begin(
 );
 bool SystemSettingsEditor_ownsScreen(UiScreen screen);
 bool SystemSettingsEditor_openFromList(int itemIndex);
-void SystemSettingsEditor_openUpdateFromAbout();
 int SystemSettingsEditor_lastListIndex();
 void SystemSettingsEditor_render(UiScreen screen);
 void SystemSettingsEditor_handleBack(UiScreen screen);

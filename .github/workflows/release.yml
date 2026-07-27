@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Firmware version from include/FirmwareInfo.h (for example 1.45)
+        description: Firmware version from include/FirmwareInfo.h (for example 1.48)
         required: true
         type: string
       prerelease:
