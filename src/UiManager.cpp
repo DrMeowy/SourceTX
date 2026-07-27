@@ -974,6 +974,39 @@ void UiManager_showModelRename(
     );
 }
 
+void UiManager_showTextKeyboard(
+    const char *title,
+    const char *context,
+    const char *fieldName,
+    const char *text,
+    uint8_t cursor,
+    uint8_t maximumLength,
+    bool passwordMode
+) {
+    hideStandaloneViews();
+    showSubscreenHeader(title != nullptr ? title : "TEXT ENTRY");
+    showContextDoneDock();
+    UiDashboardView_hide();
+    setVisible(pageCont, false);
+    UiCardGridView_hide();
+    UiMenuView_hide();
+    UiValueEditorView_hide();
+    UiChannelMonitorView_hide();
+    UiInputMonitorView_hide();
+    UiServoView_hide();
+    UiOutputTestSafetyView_hide();
+    UiCrsfCommandView_hide();
+    UiPreflightView_hide();
+    UiModelRenameView_showText(
+        context,
+        fieldName,
+        text,
+        cursor,
+        maximumLength,
+        passwordMode
+    );
+}
+
 void UiManager_showModelImagePicker(ModelImageId selected) {
     hideStandaloneViews();
     showSubscreenHeader("MODEL IMAGE");

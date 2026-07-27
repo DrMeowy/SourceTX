@@ -3,7 +3,6 @@
 #include "BatterySafety.h"
 #include "DisplayController.h"
 #include "FeedbackController.h"
-#include "FirmwareUpdateManager.h"
 #include "InactivityMonitor.h"
 #include "ModelManager.h"
 #include "SystemSettingsView.h"
@@ -11,7 +10,6 @@
 #include "UiManager.h"
 #include "UiThemeSettingsView.h"
 #include "UiValueEditorView.h"
-#include "SecureUpdatePortal.h"
 
 namespace {
 
@@ -23,8 +21,6 @@ int selected = 0;
 int lastListIndex = 0;
 SystemSettingValueKind valueKind = SYSTEM_VALUE_NONE;
 UiScreen valueReturnScreen = SCREEN_TX_SYSTEM_SETTINGS;
-bool updateConfirmationArmed = false;
-bool updateReturnToAbout = false;
 bool dirty = false;
 
 void navigate(UiScreen screen) {
@@ -81,7 +77,6 @@ int rowCount(UiScreen screen) {
     if (screen == SCREEN_TX_THEME_SETTINGS) return 2;
     if (screen == SCREEN_TX_ALARM_SETTINGS) return 2;
     if (screen == SCREEN_TX_FEEDBACK_SETTINGS) return 5;
-    if (screen == SCREEN_TX_UPDATE) return 6;
     return 0;
 }
 
@@ -143,23 +138,6 @@ void activateRow(UiScreen screen, int row) {
             valueKind = SYSTEM_VALUE_KEY_FEEDBACK;
             adjustValue(1);
         }
-    } else if (screen == SCREEN_TX_UPDATE && row == 5) {
-        if (!FirmwareUpdateManager_capabilities().wifiUpdateCompiled) {
-            updateConfirmationArmed = false;
-            redraw();
-            return;
-        }
-        const SecureUpdateSnapshot portal = SecureUpdatePortal_snapshot();
-        if (portal.active) {
-            SecureUpdatePortal_stop();
-            updateConfirmationArmed = false;
-        } else if (!updateConfirmationArmed) {
-            updateConfirmationArmed = true;
-        } else {
-            SecureUpdatePortal_start();
-            updateConfirmationArmed = false;
-        }
-        redraw();
     }
 }
 
@@ -269,7 +247,6 @@ bool SystemSettingsEditor_ownsScreen(UiScreen screen) {
         screen == SCREEN_TX_THEME_SETTINGS ||
         screen == SCREEN_TX_ALARM_SETTINGS ||
         screen == SCREEN_TX_FEEDBACK_SETTINGS ||
-        screen == SCREEN_TX_UPDATE ||
         screen == SCREEN_TX_SYSTEM_VALUE_EDIT;
 }
 
@@ -285,19 +262,9 @@ bool SystemSettingsEditor_openFromList(int itemIndex) {
 
     lastListIndex = itemIndex;
     selected = 0;
-    updateConfirmationArmed = false;
-    updateReturnToAbout = false;
     loadWorking();
     navigate(destination);
     return true;
-}
-
-void SystemSettingsEditor_openUpdateFromAbout() {
-    selected = 0;
-    updateConfirmationArmed = false;
-    updateReturnToAbout = true;
-    loadWorking();
-    navigate(SCREEN_TX_UPDATE);
 }
 
 int SystemSettingsEditor_lastListIndex() {
@@ -317,8 +284,6 @@ void SystemSettingsEditor_render(UiScreen screen) {
         SystemSettingsView_showAlarms(working, selected);
     } else if (screen == SCREEN_TX_FEEDBACK_SETTINGS) {
         SystemSettingsView_showFeedback(working, selected);
-    } else if (screen == SCREEN_TX_UPDATE) {
-        SystemSettingsView_showUpdate(selected, updateConfirmationArmed);
     } else if (screen == SCREEN_TX_SYSTEM_VALUE_EDIT) {
         SystemSettingsView_showValue(working, valueKind);
     }
@@ -327,14 +292,6 @@ void SystemSettingsEditor_render(UiScreen screen) {
 void SystemSettingsEditor_handleBack(UiScreen screen) {
     if (screen == SCREEN_TX_SYSTEM_VALUE_EDIT) {
         navigate(valueReturnScreen);
-        return;
-    }
-    if (screen == SCREEN_TX_UPDATE) {
-        const UiScreen destination = updateReturnToAbout
-            ? SCREEN_TX_ABOUT
-            : SCREEN_SETTINGS_TRANSMITTER;
-        updateReturnToAbout = false;
-        navigate(destination);
         return;
     }
     if (screen == SCREEN_TX_THEME_SETTINGS) {
@@ -406,10 +363,6 @@ void SystemSettingsEditor_handleTouch(UiScreen screen, int itemOrAction) {
         return;
     }
     if (itemOrAction == UI_GLOBAL_ACTION_SAVE) {
-        if (screen == SCREEN_TX_UPDATE) {
-            SystemSettingsEditor_handleBack(screen);
-            return;
-        }
         if (
             screen == SCREEN_TX_SYSTEM_SETTINGS ||
             screen == SCREEN_TX_SWITCH_SETTINGS ||

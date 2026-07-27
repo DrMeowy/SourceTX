@@ -7,7 +7,9 @@ ExpressLRS module over CRSF.
 ## Build
 
 Open this folder in VS Code with PlatformIO and build or upload the
-`esp32s3_supermini` environment. Display configuration is compiled from
+`esp32s3_supermini_ota` production environment. The `esp32s3_supermini`
+environment is retained only as an emergency USB recovery image. Display
+configuration is compiled from
 `include/User_Setup.h`; product/version information lives in
 `include/FirmwareInfo.h`.
 
@@ -25,8 +27,16 @@ Open this folder in VS Code with PlatformIO and build or upload the
   checksum-protected in NVS with last-known-good backup recovery.
 - CRSF transport health and standard link/battery telemetry decoding are kept
   outside the protected 250 Hz channel transmitter.
-- Flash is divided into two 1.81 MiB application slots so a future authenticated
-  updater can stage a release without overwriting the running firmware.
+- The OTA build uses two 1.81 MiB application slots so a signed release can be
+  staged without overwriting the running firmware.
+
+## Releases
+
+GitHub Actions builds the signed dual-slot OTA production image. Stable OTA
+binaries are immutable assets in the public `DrMeowy/SourceTX-Updates` release
+repository; `stable.json` is the compact machine-readable update manifest. The
+lean USB environment remains available only as a recovery build. See
+`docs/OTA_RELEASES.md` before publishing or rotating release keys.
 
 Read `docs/ENGINEERING_RULES.md` before changing CRSF or adding large modules.
 The current feature/status summary is in `docs/CURRENT_STATUS.md`.

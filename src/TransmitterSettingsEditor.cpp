@@ -8,7 +8,7 @@
 #include "DisplayController.h"
 #include "UiGlobalActions.h"
 #include "UiManager.h"
-#include "SystemSettingsEditor.h"
+#include "FirmwareUpdateEditor.h"
 
 namespace {
 
@@ -130,7 +130,7 @@ void openFactoryResetConfirmation() {
 
 void activateAboutAction() {
     if (selected == 0) {
-        SystemSettingsEditor_openUpdateFromAbout();
+        FirmwareUpdateEditor_openFromAbout();
     } else {
         openFactoryResetConfirmation();
     }

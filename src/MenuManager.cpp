@@ -27,6 +27,7 @@
 #include "UiNotificationView.h"
 #include "TransmitterSettingsEditor.h"
 #include "SystemSettingsEditor.h"
+#include "FirmwareUpdateEditor.h"
 #include "RuntimeSupervisor.h"
 #include "DisplayController.h"
 #include "ModelTimer.h"
@@ -219,6 +220,11 @@ static int currentListCount() {
 // ==========================================================
 
 static void goBack() {
+    if (FirmwareUpdateEditor_ownsScreen(currentScreen)) {
+        FirmwareUpdateEditor_handleBack(currentScreen);
+        return;
+    }
+
     if (DateTimeEditor_ownsScreen(currentScreen)) {
         DateTimeEditor_handleBack(currentScreen);
         return;
@@ -801,6 +807,11 @@ static void transitionMenuState(const MenuEvent &event) {
                 return;
             }
 
+            if (FirmwareUpdateEditor_ownsScreen(currentScreen)) {
+                FirmwareUpdateEditor_handleTouch(currentScreen, event.itemIndex);
+                return;
+            }
+
             if (SystemSettingsEditor_ownsScreen(currentScreen)) {
                 SystemSettingsEditor_handleTouch(currentScreen, event.itemIndex);
                 return;
@@ -915,6 +926,18 @@ static void handlePageNavigation(
 
     if (TransmitterSettingsEditor_ownsScreen(currentScreen)) {
         TransmitterSettingsEditor_handleInput(
+            currentScreen,
+            left,
+            right,
+            up,
+            down,
+            mid
+        );
+        return;
+    }
+
+    if (FirmwareUpdateEditor_ownsScreen(currentScreen)) {
+        FirmwareUpdateEditor_handleInput(
             currentScreen,
             left,
             right,
@@ -1206,6 +1229,18 @@ static void systemSettingsEditorRedrawCallback() {
     showCurrentScreen();
 }
 
+static void firmwareUpdateEditorNavigateCallback(UiScreen destination) {
+    currentScreen = destination;
+    if (destination == SCREEN_TX_ABOUT) {
+        settingsCategoryFocused = false;
+    }
+    showCurrentScreen();
+}
+
+static void firmwareUpdateEditorRedrawCallback() {
+    showCurrentScreen();
+}
+
 static void modelTimerEditorNavigateCallback(UiScreen destination) {
     if (dashboardQuickReturn && destination == SCREEN_SETTINGS_TRANSMITTER) {
         dashboardQuickReturn = false;
@@ -1375,6 +1410,8 @@ static void uiItemFocusCallback(int itemIndex) {
         SurfaceSetupEditor_handleFocus(currentScreen, itemIndex);
     } else if (TransmitterSettingsEditor_ownsScreen(currentScreen)) {
         TransmitterSettingsEditor_handleFocus(currentScreen, itemIndex);
+    } else if (FirmwareUpdateEditor_ownsScreen(currentScreen)) {
+        FirmwareUpdateEditor_handleFocus(currentScreen, itemIndex);
     } else if (SystemSettingsEditor_ownsScreen(currentScreen)) {
         SystemSettingsEditor_handleFocus(currentScreen, itemIndex);
     } else if (ModelTimerEditor_ownsScreen(currentScreen)) {
@@ -1457,6 +1494,11 @@ void MenuManager_begin() {
     SystemSettingsEditor_begin(
         systemSettingsEditorNavigateCallback,
         systemSettingsEditorRedrawCallback
+    );
+
+    FirmwareUpdateEditor_begin(
+        firmwareUpdateEditorNavigateCallback,
+        firmwareUpdateEditorRedrawCallback
     );
 
     ModelTimerEditor_begin(
@@ -1569,7 +1611,7 @@ void MenuManager_update() {
 
     static unsigned long lastUpdatePageRefresh = 0;
     if (
-        currentScreen == SCREEN_TX_UPDATE &&
+        currentScreen == SCREEN_TX_UPDATE_WIFI &&
         millis() - lastUpdatePageRefresh > 500
     ) {
         lastUpdatePageRefresh = millis();

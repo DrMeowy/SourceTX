@@ -14,6 +14,7 @@
 #include "StartupPreflight.h"
 #include "SurfaceSetupEditor.h"
 #include "SystemSettingsEditor.h"
+#include "FirmwareUpdateEditor.h"
 #include "TelemetryMenu.h"
 #include "TransmitterSettingsEditor.h"
 #include "UiManager.h"
@@ -140,6 +141,10 @@ void MenuScreenDispatcher_show(
     }
     if (TransmitterSettingsEditor_ownsScreen(screen)) {
         TransmitterSettingsEditor_render(screen);
+        return;
+    }
+    if (FirmwareUpdateEditor_ownsScreen(screen)) {
+        FirmwareUpdateEditor_render(screen);
         return;
     }
     if (SystemSettingsEditor_ownsScreen(screen)) {

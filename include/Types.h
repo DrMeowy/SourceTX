@@ -164,7 +164,11 @@ enum UiScreen {
     SCREEN_MODEL_DESCRIPTION,
     SCREEN_TX_DATE_TIME_SETTINGS,
     SCREEN_TX_DATE_TIME_VALUE_EDIT,
-    SCREEN_MODEL_IMAGE_SELECT
+    SCREEN_MODEL_IMAGE_SELECT,
+
+    // Signed OTA workflow screens. Appended to preserve all existing IDs.
+    SCREEN_TX_UPDATE_WIFI,
+    SCREEN_TX_UPDATE_PASSWORD
 };
 
 // ==========================================================

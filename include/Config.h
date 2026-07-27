@@ -8,9 +8,9 @@
 // ==========================================================
 #define DEBUG_ENABLED 1
 
-// The current 4 MB transmitter build is intentionally USB-only. The complete
-// signed Wi-Fi updater remains in the source tree and is enabled by the
-// esp32s3_supermini_ota PlatformIO environment for future hardware/testing.
+// The production build uses the signed Wi-Fi updater and dual application
+// slots. The recovery environment overrides this to zero for one large USB
+// application slot without linking the network stack.
 #ifndef SOURCETX_WIFI_UPDATE
 #define SOURCETX_WIFI_UPDATE 0
 #endif

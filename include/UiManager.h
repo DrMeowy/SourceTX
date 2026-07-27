@@ -105,6 +105,15 @@ void UiManager_showModelRename(
     uint8_t cursor,
     uint8_t maximumLength
 );
+void UiManager_showTextKeyboard(
+    const char *title,
+    const char *context,
+    const char *fieldName,
+    const char *text,
+    uint8_t cursor,
+    uint8_t maximumLength,
+    bool passwordMode
+);
 void UiManager_showModelImagePicker(ModelImageId selected);
 void UiManager_showThrottleCurve(
     const ThrottleCurveConfig &curve,

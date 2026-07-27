@@ -10,7 +10,7 @@
 #include "Debug.h"
 #include "SharedState.h"
 #include "RuntimeSupervisor.h"
-#include "SecureUpdatePortal.h"
+#include "SourceTxUpdater.h"
 
 namespace {
 
@@ -23,7 +23,7 @@ uint32_t validationStartedMs = 0;
 void FirmwareUpdateManager_begin() {
     capabilities.usbPlatformIo = true;
     capabilities.wifiUpdateCompiled = true;
-    capabilities.signingKeyProvisioned = SecureUpdatePortal_keyProvisioned();
+    capabilities.signingKeyProvisioned = SourceTxUpdater_keyProvisioned();
     runningPartition = esp_ota_get_running_partition();
     const esp_partition_t *next = esp_ota_get_next_update_partition(nullptr);
     capabilities.dualSlotLayout = runningPartition != nullptr && next != nullptr &&
