@@ -2,8 +2,6 @@
 
 #include <stdio.h>
 
-#include "FirmwareInfo.h"
-#include "FirmwareUpdateManager.h"
 #include "UiManager.h"
 
 namespace {
@@ -16,32 +14,6 @@ const char *signalName(int32_t rssi) {
 }
 
 }  // namespace
-
-void FirmwareUpdateView_showHome(int selected) {
-    const FirmwareUpdateCapabilities capabilities =
-        FirmwareUpdateManager_capabilities();
-    static char labels[5][64];
-    static const char *items[5];
-    snprintf(labels[0], sizeof(labels[0]), "INSTALLED  v%s",
-        SOURCETX_FIRMWARE_VERSION);
-    snprintf(labels[1], sizeof(labels[1]), "APP STORAGE  %s",
-        capabilities.dualSlotLayout ? "DUAL OTA SLOTS" : "USB ONLY");
-    snprintf(labels[2], sizeof(labels[2]), "SIGNING KEY  %s",
-        capabilities.signingKeyProvisioned ? "PROVISIONED" : "REQUIRED");
-    snprintf(labels[3], sizeof(labels[3]), "UPDATE FEED  SOURCETX-UPDATES");
-    snprintf(labels[4], sizeof(labels[4]), "%s",
-        capabilities.wireless ? "ENTER SAFE UPDATE MODE"
-                              : "WIRELESS UPDATE UNAVAILABLE");
-    for (int i = 0; i < 5; i++) items[i] = labels[i];
-    UiManager_showMenuList(
-        "SOFTWARE UPDATE",
-        "SIGNED PRODUCTION RELEASES",
-        items,
-        5,
-        selected,
-        "UPDATE MODE STOPS RADIO CONTROL OUTPUT"
-    );
-}
 
 void FirmwareUpdateView_showFlow(
     const SourceTxUpdateSnapshot &snapshot,

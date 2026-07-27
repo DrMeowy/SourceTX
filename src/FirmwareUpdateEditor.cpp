@@ -55,17 +55,11 @@ void closeConfirmation() {
     UiManager_hideConfirmation();
 }
 
-void showEntryConfirmation() {
-    entryConfirmation = true;
-    installConfirmation = false;
-    redraw();
-}
-
 void enterUpdateMode() {
     closeConfirmation();
     if (!FirmwareUpdateManager_capabilities().wireless ||
         !SourceTxUpdater_start()) {
-        redraw();
+        navigate(SCREEN_TX_ABOUT);
         return;
     }
     selected = 0;
@@ -221,8 +215,8 @@ void FirmwareUpdateEditor_begin(
 }
 
 void FirmwareUpdateEditor_openFromAbout() {
-    selected = 4;
-    entryConfirmation = false;
+    selected = 0;
+    entryConfirmation = true;
     installConfirmation = false;
     navigate(SCREEN_TX_UPDATE);
 }
@@ -235,7 +229,7 @@ bool FirmwareUpdateEditor_ownsScreen(UiScreen screen) {
 
 void FirmwareUpdateEditor_render(UiScreen screen) {
     if (screen == SCREEN_TX_UPDATE) {
-        FirmwareUpdateView_showHome(selected);
+        UiManager_showAbout(0);
         if (entryConfirmation) {
             UiManager_showConfirmation(
                 "ENTER UPDATE MODE",
@@ -279,7 +273,12 @@ void FirmwareUpdateEditor_render(UiScreen screen) {
 }
 
 void FirmwareUpdateEditor_handleBack(UiScreen screen) {
-    if (entryConfirmation || installConfirmation) {
+    if (entryConfirmation) {
+        closeConfirmation();
+        navigate(SCREEN_TX_ABOUT);
+        return;
+    }
+    if (installConfirmation) {
         closeConfirmation();
         redraw();
         return;
@@ -306,7 +305,7 @@ void FirmwareUpdateEditor_handleInput(
     if (entryConfirmation) {
         if (left) {
             closeConfirmation();
-            redraw();
+            navigate(SCREEN_TX_ABOUT);
         } else if (mid || right) enterUpdateMode();
         return;
     }
@@ -332,10 +331,6 @@ void FirmwareUpdateEditor_handleInput(
         return;
     }
     if (screen == SCREEN_TX_UPDATE) {
-        if ((mid || right) && selected == 4 &&
-            FirmwareUpdateManager_capabilities().wireless) {
-            showEntryConfirmation();
-        }
         return;
     }
     const SourceTxUpdateSnapshot snapshot = SourceTxUpdater_snapshot();
@@ -353,8 +348,10 @@ void FirmwareUpdateEditor_handleTouch(UiScreen screen, int itemOrAction) {
             if (entryConfirmation) enterUpdateMode();
             else confirmInstall();
         } else if (itemOrAction == UI_GLOBAL_ACTION_DIALOG_CANCEL) {
+            const bool leavingEntry = entryConfirmation;
             closeConfirmation();
-            redraw();
+            if (leavingEntry) navigate(SCREEN_TX_ABOUT);
+            else redraw();
         }
         return;
     }
@@ -363,14 +360,7 @@ void FirmwareUpdateEditor_handleTouch(UiScreen screen, int itemOrAction) {
         else handlePasswordAction(itemOrAction);
         return;
     }
-    if (screen == SCREEN_TX_UPDATE) {
-        if (itemOrAction == 4 &&
-            FirmwareUpdateManager_capabilities().wireless) {
-            selected = 4;
-            showEntryConfirmation();
-        }
-        return;
-    }
+    if (screen == SCREEN_TX_UPDATE) return;
     const SourceTxUpdateSnapshot snapshot = SourceTxUpdater_snapshot();
     const int count = flowActionCount(snapshot);
     if (itemOrAction < 0 || itemOrAction >= count) return;
@@ -379,10 +369,7 @@ void FirmwareUpdateEditor_handleTouch(UiScreen screen, int itemOrAction) {
 }
 
 void FirmwareUpdateEditor_handleFocus(UiScreen screen, int itemIndex) {
-    if (screen == SCREEN_TX_UPDATE) {
-        if (itemIndex >= 0 && itemIndex < 5) selected = itemIndex;
-        return;
-    }
+    if (screen == SCREEN_TX_UPDATE) return;
     if (screen != SCREEN_TX_UPDATE_WIFI) return;
     const int count = flowActionCount(SourceTxUpdater_snapshot());
     if (itemIndex >= 0 && itemIndex < count) selected = itemIndex;

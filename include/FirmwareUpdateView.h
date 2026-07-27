@@ -3,7 +3,6 @@
 
 #include "SourceTxUpdater.h"
 
-void FirmwareUpdateView_showHome(int selected);
 void FirmwareUpdateView_showFlow(
     const SourceTxUpdateSnapshot &snapshot,
     int selected
