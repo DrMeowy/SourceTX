@@ -30,10 +30,11 @@ Open this folder in VS Code with PlatformIO and build or upload the
 
 ## Releases
 
-GitHub Actions builds both the lean USB image and the signed OTA image. Stable
-OTA binaries are immutable GitHub Release assets; `stable.json` is the compact
-machine-readable update manifest. See `docs/OTA_RELEASES.md` before publishing
-or rotating release keys.
+GitHub Actions builds the signed dual-slot OTA production image. Stable OTA
+binaries are immutable GitHub Release assets; `stable.json` is the compact
+machine-readable update manifest. The lean USB environment remains available
+only as a recovery build. See `docs/OTA_RELEASES.md` before publishing or
+rotating release keys.
 
 Read `docs/ENGINEERING_RULES.md` before changing CRSF or adding large modules.
 The current feature/status summary is in `docs/CURRENT_STATUS.md`.
