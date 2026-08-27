@@ -1,0 +1,54 @@
+#ifndef EMBEDDED_VOICE_DRIVER_H
+#define EMBEDDED_VOICE_DRIVER_H
+
+#include <Arduino.h>
+
+enum EmbeddedVoiceClip : uint8_t {
+    EMBEDDED_VOICE_NONE = 0,
+    EMBEDDED_VOICE_SOURCE_TX,
+    EMBEDDED_VOICE_KEY_CLICK,
+    EMBEDDED_VOICE_TX_BATTERY_LOW,
+    EMBEDDED_VOICE_TX_BATTERY_CRITICAL,
+    EMBEDDED_VOICE_VEHICLE_BATTERY_LOW,
+    EMBEDDED_VOICE_VEHICLE_BATTERY_CRITICAL,
+    EMBEDDED_VOICE_LINK_QUALITY_LOW,
+    EMBEDDED_VOICE_TELEMETRY_LOST,
+    EMBEDDED_VOICE_RECEIVER_CONNECTED,
+    EMBEDDED_VOICE_RECEIVER_DISCONNECTED,
+    EMBEDDED_VOICE_RECEIVER_MODEL_MISMATCH,
+    EMBEDDED_VOICE_CENTER_THROTTLE,
+    EMBEDDED_VOICE_THROTTLE_HOLD_ACTIVE,
+    EMBEDDED_VOICE_VEHICLE_ARMED,
+    EMBEDDED_VOICE_TIMER_COMPLETE,
+    EMBEDDED_VOICE_TEMPERATURE_HIGH,
+    EMBEDDED_VOICE_TEMPERATURE_CRITICAL,
+    EMBEDDED_VOICE_SYSTEM_FAULT,
+    EMBEDDED_VOICE_OUTPUT_LOCKED,
+    EMBEDDED_VOICE_NEW_SPEED_RECORD,
+    EMBEDDED_VOICE_NEW_LAP_RECORD,
+    EMBEDDED_VOICE_UPDATE_FAILED,
+    EMBEDDED_VOICE_UPDATE_COMPLETE,
+    EMBEDDED_VOICE_INACTIVITY_WARNING,
+    EMBEDDED_VOICE_VEHICLE_STILL_CONNECTED
+};
+
+struct EmbeddedVoiceDriverSnapshot {
+    bool configured = false;
+    bool ready = false;
+    bool playing = false;
+    EmbeddedVoiceClip activeClip = EMBEDDED_VOICE_NONE;
+    uint16_t errorCount = 0;
+};
+
+void EmbeddedVoiceDriver_configure(
+    int8_t bclkPin,
+    int8_t wordSelectPin,
+    int8_t dataPin,
+    uint8_t volumePercent
+);
+void EmbeddedVoiceDriver_setVolume(uint8_t volumePercent);
+bool EmbeddedVoiceDriver_play(EmbeddedVoiceClip clip);
+void EmbeddedVoiceDriver_stop();
+EmbeddedVoiceDriverSnapshot EmbeddedVoiceDriver_snapshot();
+
+#endif

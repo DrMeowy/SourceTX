@@ -1,0 +1,9 @@
+# Candidate 8 MiB layout. Factory/USB installation is required to adopt it;
+# an application-only OTA update never rewrites the partition table.
+# Name,     Type, SubType, Offset,   Size,      Flags
+nvs,        data, nvs,     0x9000,   0x5000,
+otadata,    data, ota,     0xE000,   0x2000,
+ota_0,      app,  ota_0,   0x10000,  0x3D0000,
+ota_1,      app,  ota_1,   0x3E0000, 0x3D0000,
+modelnvs,   data, nvs,     0x7B0000, 0x40000,
+coredump,   data, coredump,0x7F0000, 0x10000,

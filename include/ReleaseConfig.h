@@ -1,0 +1,38 @@
+#ifndef RELEASE_CONFIG_H
+#define RELEASE_CONFIG_H
+
+// Firmware and update-feed identity.
+#define SOURCETX_PRODUCT_NAME "SourceTX"
+#define SOURCETX_FIRMWARE_VERSION "1.0.0"
+#define SOURCETX_HARDWARE_ID "sourcetx-s3-st7796-ft6x36"
+#define SOURCETX_HARDWARE_NAME "ESP32-S3 / ST7796U / FT6x36"
+#define SOURCETX_UPDATE_CHANNEL "stable"
+#define SOURCETX_UPDATE_MANIFEST_ASSET "stable.json"
+#define SOURCETX_FACTORY_MANIFEST_ASSET "factory.json"
+#define SOURCETX_FACTORY_CHIP "esp32s3"
+#define SOURCETX_FACTORY_FLASH_SIZE "4MB"
+#define SOURCETX_FACTORY_FLASH_MODE "dio"
+#define SOURCETX_FACTORY_FLASH_FREQUENCY "80m"
+#define SOURCETX_FACTORY_FLASH_OFFSET "0x0000"
+#define SOURCETX_MINIMUM_COMPANION_VERSION "0.1.0"
+#define SOURCETX_UPDATE_REPOSITORY "DrMeowy/SourceTX"
+
+// N16R8 has a separate firmware identity and update feed.
+#if defined(SOURCETX_TARGET_N16R8)
+#include "ReleaseTargetN16R8.h"
+#endif
+
+#define SOURCETX_UPDATE_MANIFEST_URL \
+    "https://github.com/" SOURCETX_UPDATE_REPOSITORY \
+    "/releases/latest/download/" SOURCETX_UPDATE_MANIFEST_ASSET
+#define SOURCETX_UPDATE_MANIFEST_SIGNATURE_URL \
+    SOURCETX_UPDATE_MANIFEST_URL ".sig"
+#define SOURCETX_FACTORY_MANIFEST_URL \
+    "https://github.com/" SOURCETX_UPDATE_REPOSITORY \
+    "/releases/latest/download/" SOURCETX_FACTORY_MANIFEST_ASSET
+#define SOURCETX_FACTORY_MANIFEST_SIGNATURE_URL \
+    SOURCETX_FACTORY_MANIFEST_URL ".sig"
+#define SOURCETX_UPDATE_RELEASE_ASSET_PREFIX \
+    "https://github.com/" SOURCETX_UPDATE_REPOSITORY "/releases/download/"
+
+#endif

@@ -1,0 +1,100 @@
+#ifndef UI_GLOBAL_ACTIONS_H
+#define UI_GLOBAL_ACTIONS_H
+
+static constexpr int UI_GLOBAL_ACTION_DOCK_TELEMETRY = 600;
+static constexpr int UI_GLOBAL_ACTION_DOCK_SETTINGS = 601;
+static constexpr int UI_GLOBAL_ACTION_DASHBOARD_MODEL = 602;
+static constexpr int UI_GLOBAL_ACTION_DASHBOARD_TIMER = 603;
+static constexpr int UI_GLOBAL_ACTION_BACK = 604;
+static constexpr int UI_GLOBAL_ACTION_SAVE = 605;
+static constexpr int UI_GLOBAL_ACTION_DASHBOARD_TX = 606;
+static constexpr int UI_GLOBAL_ACTION_DASHBOARD_TIMER_SETTINGS = 607;
+static constexpr int UI_GLOBAL_ACTION_DASHBOARD_TRIM = 608;
+static constexpr int UI_GLOBAL_ACTION_DASHBOARD_SERVO = 609;
+static constexpr int UI_GLOBAL_ACTION_DASHBOARD_EXPO = 610;
+static constexpr int UI_GLOBAL_ACTION_DASHBOARD_MIXERS = 611;
+static constexpr int UI_GLOBAL_ACTION_DASHBOARD_SETTINGS = 612;
+static constexpr int UI_GLOBAL_ACTION_DASHBOARD_TIMER_2 = 613;
+static constexpr int UI_GLOBAL_ACTION_DASHBOARD_TIMER_1_RESET = 614;
+static constexpr int UI_GLOBAL_ACTION_DASHBOARD_TIMER_2_RESET = 615;
+static constexpr int UI_GLOBAL_ACTION_DASHBOARD_CLOCK = 616;
+static constexpr int UI_GLOBAL_ACTION_MODEL_NEW = 617;
+static constexpr int UI_GLOBAL_ACTION_MODEL_COPY = 618;
+static constexpr int UI_GLOBAL_ACTION_MODEL_PASTE = 619;
+static constexpr int UI_GLOBAL_ACTION_MODEL_DELETE = 620;
+static constexpr int UI_GLOBAL_ACTION_DIALOG_CANCEL = 621;
+static constexpr int UI_GLOBAL_ACTION_DIALOG_CONFIRM = 622;
+static constexpr int UI_GLOBAL_ACTION_DIALOG_OK = 623;
+static constexpr int UI_GLOBAL_ACTION_DASHBOARD_CHANNEL_MONITOR = 624;
+static constexpr int UI_GLOBAL_ACTION_DASHBOARD_BATTERY = 625;
+static constexpr int UI_GLOBAL_ACTION_MODEL_SELECT = 626;
+static constexpr int UI_GLOBAL_ACTION_MODEL_RENAME = 627;
+static constexpr int UI_GLOBAL_ACTION_MODEL_DESCRIPTION = 628;
+static constexpr int UI_GLOBAL_ACTION_MODEL_TEMPLATE = 629;
+static constexpr int UI_GLOBAL_ACTION_MODEL_RESET = 630;
+static constexpr int UI_GLOBAL_ACTION_MODEL_IMAGE_PREVIOUS = 631;
+static constexpr int UI_GLOBAL_ACTION_MODEL_IMAGE_NEXT = 632;
+// Dashboard position actions remain stable while each model chooses what the
+// position does. MenuManager resolves them through DashboardConfig.
+static constexpr int UI_GLOBAL_ACTION_DASHBOARD_CARD_1 = 633;
+static constexpr int UI_GLOBAL_ACTION_DASHBOARD_CARD_2 = 634;
+static constexpr int UI_GLOBAL_ACTION_DASHBOARD_QUICK_1 = 635;
+static constexpr int UI_GLOBAL_ACTION_DASHBOARD_QUICK_2 = 636;
+static constexpr int UI_GLOBAL_ACTION_DASHBOARD_QUICK_3 = 637;
+static constexpr int UI_GLOBAL_ACTION_DASHBOARD_QUICK_4 = 638;
+static constexpr int UI_GLOBAL_ACTION_DASHBOARD_SPEED_RUN = 639;
+static constexpr int UI_GLOBAL_ACTION_DASHBOARD_LAP_TIMER = 640;
+static constexpr int UI_GLOBAL_ACTION_DASHBOARD_RECEIVER = 641;
+static constexpr int UI_GLOBAL_ACTION_DASHBOARD_BUILDER_ADD = 642;
+static constexpr int UI_GLOBAL_ACTION_DASHBOARD_BUILDER_REMOVE = 643;
+static constexpr int UI_GLOBAL_ACTION_DASHBOARD_BUILDER_FUNCTION = 644;
+static constexpr int UI_GLOBAL_ACTION_DASHBOARD_BUILDER_SIZE = 645;
+static constexpr int UI_GLOBAL_ACTION_DASHBOARD_ENDPOINTS = 646;
+static constexpr int UI_GLOBAL_ACTION_DASHBOARD_THROTTLE_HOLD = 647;
+static constexpr int UI_GLOBAL_ACTION_DASHBOARD_DRIVE_MODES = 648;
+static constexpr int UI_GLOBAL_ACTION_DASHBOARD_ABS = 649;
+static constexpr int UI_GLOBAL_ACTION_DASHBOARD_4WS = 650;
+static constexpr int UI_GLOBAL_ACTION_DASHBOARD_FAILSAFE = 651;
+static constexpr int UI_GLOBAL_ACTION_DASHBOARD_CONTROL_ASSIGNMENTS = 652;
+static constexpr int UI_GLOBAL_ACTION_DASHBOARD_TELEMETRY_SENSORS = 653;
+static constexpr int UI_GLOBAL_ACTION_DASHBOARD_TELEMETRY_ALERTS = 654;
+static constexpr int UI_GLOBAL_ACTION_DASHBOARD_CONTROL_SETUP = 655;
+static constexpr int UI_GLOBAL_ACTION_DASHBOARD_HOME_EDITOR = 656;
+static constexpr int UI_GLOBAL_ACTION_DASHBOARD_TX_BATTERY = 657;
+static constexpr int UI_GLOBAL_ACTION_DASHBOARD_REVERSE = 658;
+static constexpr int UI_GLOBAL_ACTION_DASHBOARD_THROTTLE_CURVE = 659;
+static constexpr int UI_GLOBAL_ACTION_DASHBOARD_STEERING_SPEED = 660;
+static constexpr int UI_GLOBAL_ACTION_DASHBOARD_THROTTLE_SPEED = 661;
+static constexpr int UI_GLOBAL_ACTION_DASHBOARD_DUAL_ESC = 662;
+static constexpr int UI_GLOBAL_ACTION_DASHBOARD_THROTTLE_PUNCH = 663;
+static constexpr int UI_GLOBAL_ACTION_DASHBOARD_ENGINE_CUT = 664;
+static constexpr int UI_GLOBAL_ACTION_DASHBOARD_DRAG_BRAKE = 665;
+static constexpr int UI_GLOBAL_ACTION_DASHBOARD_SPEED_STEERING = 666;
+static constexpr int UI_GLOBAL_ACTION_DASHBOARD_BRAKE_BIAS = 667;
+static constexpr int UI_GLOBAL_ACTION_DASHBOARD_WINCH_LIGHTS = 668;
+static constexpr int UI_GLOBAL_ACTION_DASHBOARD_CRUISE_CONTROL = 669;
+static constexpr int UI_GLOBAL_ACTION_DASHBOARD_THERMAL_PROTECTION = 670;
+static constexpr int UI_GLOBAL_ACTION_DASHBOARD_GYRO_GAIN = 671;
+static constexpr int UI_GLOBAL_ACTION_DASHBOARD_CUSTOM_ALARMS = 672;
+static constexpr int UI_GLOBAL_ACTION_DASHBOARD_DEAD_ZONE = 673;
+static constexpr int UI_GLOBAL_ACTION_DASHBOARD_DISPLAY = 674;
+static constexpr int UI_GLOBAL_ACTION_DASHBOARD_SOUND_VIBRATION = 675;
+static constexpr int UI_GLOBAL_ACTION_DASHBOARD_LED_INDICATOR = 676;
+static constexpr int UI_GLOBAL_ACTION_DASHBOARD_DATE_TIME = 677;
+static constexpr int UI_GLOBAL_ACTION_DASHBOARD_THEME = 678;
+static constexpr int UI_GLOBAL_ACTION_DASHBOARD_MODEL_TRANSFER = 679;
+static constexpr int UI_GLOBAL_ACTION_DASHBOARD_INFORMATION = 680;
+static constexpr int UI_GLOBAL_ACTION_DASHBOARD_FIRMWARE_UPDATE = 681;
+static constexpr int UI_DASHBOARD_BUILDER_WIDGET_BASE = 11400;
+
+// Receiver-match actions use a range outside ordinary list indices.
+static constexpr int UI_RECEIVER_MATCH_LOAD_MODEL = 700;
+static constexpr int UI_RECEIVER_MATCH_KEEP_LOCKED = 701;
+static constexpr int UI_RECEIVER_MATCH_CREATE_MODEL = 702;
+static constexpr int UI_RECEIVER_MATCH_ASSIGN_EXISTING = 703;
+static constexpr int UI_RECEIVER_MATCH_CANCEL = 704;
+static constexpr int UI_RECEIVER_MATCH_USE_MANUAL = 705;
+static constexpr int UI_RECEIVER_MATCH_REPLACE_BINDING = 706;
+static constexpr int UI_RECEIVER_MATCH_CHOOSE_MODEL = 707;
+
+#endif

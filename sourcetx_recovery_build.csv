@@ -1,0 +1,10 @@
+# Build-only view of the 4 MB layout. The release image uses
+# sourcetx_ota.csv; omitting ota_0 here makes PlatformIO place the recovery
+# application in the factory partition at 0x10000.
+# Name,     Type, SubType, Offset,   Size,      Flags
+nvs,        data, nvs,     0x9000,   0x5000,
+otadata,    data, ota,     0xE000,   0x2000,
+factory,    app,  factory, 0x10000,  0x180000,
+mainbuild,  app,  test,    0x190000, 0x240000,
+modelnvs,   data, nvs,     0x3D0000, 0x20000,
+coredump,   data, coredump,0x3F0000, 0x10000,

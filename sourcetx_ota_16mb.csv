@@ -1,0 +1,11 @@
+# Candidate 16 MiB layout. The two 4 MiB application slots leave a large
+# unmounted asset partition for future signed resources without forcing the
+# firmware itself to grow. Factory/USB installation is required to adopt it.
+# Name,     Type, SubType, Offset,   Size,      Flags
+nvs,        data, nvs,     0x9000,   0x5000,
+otadata,    data, ota,     0xE000,   0x2000,
+ota_0,      app,  ota_0,   0x10000,  0x400000,
+ota_1,      app,  ota_1,   0x410000, 0x400000,
+modelnvs,   data, nvs,     0x810000, 0x80000,
+assets,     data, spiffs,  0x890000, 0x760000,
+coredump,   data, coredump,0xFF0000, 0x10000,
