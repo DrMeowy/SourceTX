@@ -3,7 +3,7 @@
 
 // Firmware and update-feed identity.
 #define SOURCETX_PRODUCT_NAME "SourceTX"
-#define SOURCETX_FIRMWARE_VERSION "1.0.0"
+#define SOURCETX_FIRMWARE_VERSION "1.0.1"
 #define SOURCETX_HARDWARE_ID "sourcetx-s3-st7796-ft6x36"
 #define SOURCETX_HARDWARE_NAME "ESP32-S3 / ST7796U / FT6x36"
 #define SOURCETX_UPDATE_CHANNEL "stable"

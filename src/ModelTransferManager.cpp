@@ -7,6 +7,8 @@
 #include <string.h>
 
 #include "ModelManager.h"
+#include "DashboardLayoutStore.h"
+#include "DashboardLayoutValidation.h"
 #include "GpsLapTimer.h"
 #include "HardwareProvisioningManager.h"
 #include "ModelSignalProcessor.h"
@@ -24,11 +26,12 @@
 namespace {
 
 constexpr uint32_t TRANSFER_MAGIC = 0x5354584DU;  // STXM
+constexpr uint32_t DASHBOARD_TRANSFER_MAGIC = 0x53545844U;  // STXD
 // Stable prefix followed by a versioned, checksummed model envelope.
 constexpr uint16_t TRANSFER_VERSION = MODEL_STORAGE_VERSION;
 constexpr const char *PREFIX = "SOURCETX_MODEL:";
 constexpr const char *COMMAND_PREFIX = "SOURCETX_XFER:";
-constexpr uint8_t USB_PROTOCOL_VERSION = 1;
+constexpr uint8_t USB_PROTOCOL_VERSION = 2;
 constexpr const char *TRANSFER_NAMESPACE = "model_xfer";
 constexpr int ITEM_COUNT = 4;
 
@@ -39,6 +42,17 @@ struct TransferEnvelope {
     ModelConfig model;
     uint32_t checksum = 0;
 };
+
+struct DashboardTransferEnvelope {
+    uint32_t magic = DASHBOARD_TRANSFER_MAGIC;
+    uint16_t version = DASHBOARD_SCHEMA_VERSION;
+    uint16_t payloadSize = sizeof(DashboardLayoutSchema1);
+    DashboardLayoutSchema1 layout;
+    uint32_t checksum = 0;
+};
+
+static_assert(sizeof(DashboardTransferEnvelope) == 832,
+    "Dashboard transfer envelope changed");
 
 ModelTransferManager_NavigateFn navigateFn = nullptr;
 ModelTransferManager_RedrawFn redrawFn = nullptr;
@@ -51,9 +65,15 @@ char *importText = nullptr;
 size_t importLength = 0;
 uint8_t exportNextSlot = 0;
 uint8_t exportLastSlot = 0;
-const size_t IMPORT_CAPACITY =
+constexpr size_t MODEL_IMPORT_CAPACITY =
     sizeof(TransferEnvelope) * 2 + 64;
+constexpr size_t DASHBOARD_IMPORT_CAPACITY =
+    sizeof(DashboardTransferEnvelope) * 2 + 64;
+constexpr size_t IMPORT_CAPACITY =
+    MODEL_IMPORT_CAPACITY > DASHBOARD_IMPORT_CAPACITY
+        ? MODEL_IMPORT_CAPACITY : DASHBOARD_IMPORT_CAPACITY;
 TransferEnvelope envelopeScratch;
+DashboardTransferEnvelope dashboardEnvelopeScratch;
 ModelConfig normalizedScratch;
 ModelConfig activeScratch;
 
@@ -73,11 +93,35 @@ uint32_t checksum(const TransferEnvelope &envelope) {
     return hash;
 }
 
+uint32_t checksum(const DashboardTransferEnvelope &envelope) {
+    const uint8_t *bytes =
+        reinterpret_cast<const uint8_t *>(&envelope.layout);
+    uint32_t hash = 2166136261UL;
+    for (size_t i = 0; i < sizeof(envelope.layout); i++) {
+        hash ^= bytes[i];
+        hash *= 16777619UL;
+    }
+    hash ^= envelope.magic;
+    hash *= 16777619UL;
+    hash ^= ((uint32_t)envelope.version << 16) | envelope.payloadSize;
+    return hash;
+}
+
 bool valid(const TransferEnvelope &envelope) {
     return envelope.magic == TRANSFER_MAGIC &&
         envelope.version == TRANSFER_VERSION &&
         envelope.payloadSize == sizeof(ModelConfig) &&
         envelope.checksum == checksum(envelope);
+}
+
+bool valid(const DashboardTransferEnvelope &envelope) {
+    if (envelope.magic != DASHBOARD_TRANSFER_MAGIC ||
+        envelope.version != DASHBOARD_SCHEMA_VERSION ||
+        envelope.payloadSize != sizeof(DashboardLayoutSchema1) ||
+        envelope.checksum != checksum(envelope)) return false;
+    DashboardLayoutSchema1 candidate = envelope.layout;
+    return DashboardLayout_validateAndRepair(candidate) !=
+        DASHBOARD_LAYOUT_UNSUPPORTED_SCHEMA;
 }
 
 bool currentEnvelope(TransferEnvelope &envelope, uint8_t &modelIndex) {
@@ -218,14 +262,18 @@ char hexDigit(uint8_t value) {
     return value < 10 ? (char)('0' + value) : (char)('A' + value - 10);
 }
 
-void writeEnvelopeHex(const TransferEnvelope &envelope) {
-    const uint8_t *bytes = reinterpret_cast<const uint8_t *>(&envelope);
+void writeHexBytes(const void *value, size_t length) {
+    const uint8_t *bytes = reinterpret_cast<const uint8_t *>(value);
     char pair[3] = {0};
-    for (size_t i = 0; i < sizeof(envelope); i++) {
+    for (size_t i = 0; i < length; i++) {
         pair[0] = hexDigit(bytes[i] >> 4);
         pair[1] = hexDigit(bytes[i] & 0x0F);
         Serial.print(pair);
     }
+}
+
+void writeEnvelopeHex(const TransferEnvelope &envelope) {
+    writeHexBytes(&envelope, sizeof(envelope));
 }
 
 int hexValue(char value) {
@@ -313,6 +361,22 @@ bool decodeEnvelopeHex(
     return valid(envelope);
 }
 
+bool decodeDashboardEnvelopeHex(
+    const char *hex,
+    size_t hexLength,
+    DashboardTransferEnvelope &envelope
+) {
+    if (hexLength != sizeof(envelope) * 2) return false;
+    uint8_t *bytes = reinterpret_cast<uint8_t *>(&envelope);
+    for (size_t i = 0; i < sizeof(envelope); i++) {
+        const int high = hexValue(hex[i * 2]);
+        const int low = hexValue(hex[i * 2 + 1]);
+        if (high < 0 || low < 0) return false;
+        bytes[i] = (uint8_t)((high << 4) | low);
+    }
+    return valid(envelope);
+}
+
 void decodeImport() {
     importText[importLength] = '\0';
     const size_t prefixLength = strlen(PREFIX);
@@ -386,11 +450,108 @@ bool parseIndex(const char *text, int minimum, int maximum, int &result) {
     return true;
 }
 
+void sendDashboardLayout() {
+    DashboardTransferEnvelope &envelope = dashboardEnvelopeScratch;
+    envelope = DashboardTransferEnvelope();
+    if (!DashboardLayoutStore_load(envelope.layout)) {
+        DashboardLayout_makeClassic(envelope.layout);
+    }
+    envelope.checksum = checksum(envelope);
+    ModelConfig model;
+    uint8_t modelIndex = 1;
+    const uint8_t activeDashboard =
+        SharedState_getActiveModel(model, modelIndex, 0) &&
+        DashboardLayout_isPageEnabled(
+            envelope.layout, model.dashboard.activeDashboard)
+        ? model.dashboard.activeDashboard
+        : DASHBOARD_CLASSIC_PAGE_INDEX;
+    Serial.printf("%sDASHBOARD:%u:", COMMAND_PREFIX, activeDashboard);
+    writeHexBytes(&envelope, sizeof(envelope));
+    Serial.println();
+}
+
+bool saveDashboardLayout(const DashboardTransferEnvelope &envelope) {
+    DashboardLayoutSchema1 candidate = envelope.layout;
+    if (DashboardLayout_validateAndRepair(candidate) ==
+        DASHBOARD_LAYOUT_UNSUPPORTED_SCHEMA) return false;
+    DashboardLayoutSchema1 previous;
+    if (!DashboardLayoutStore_load(previous)) {
+        DashboardLayout_makeClassic(previous);
+    }
+    if (!DashboardLayoutStore_save(candidate)) return false;
+
+    ModelConfig model;
+    uint8_t modelIndex = 1;
+    if (!SharedState_getActiveModel(model, modelIndex, 0)) return true;
+    if (DashboardLayout_isPageEnabled(
+            candidate, model.dashboard.activeDashboard)) return true;
+
+    model.dashboard.activeDashboard = DASHBOARD_CLASSIC_PAGE_INDEX;
+    if (!ModelManager_commitActiveModel(
+            modelIndex, model, ACTIVE_MODEL_COMMIT_LIVE_TUNING)) {
+        DashboardLayoutStore_save(previous);
+        return false;
+    }
+    UiManager_setDashboardConfiguration(model.dashboard);
+    return true;
+}
+
+bool selectDashboardForActiveModel(uint8_t dashboardIndex) {
+    DashboardLayoutSchema1 layout;
+    if (!DashboardLayoutStore_load(layout)) {
+        DashboardLayout_makeClassic(layout);
+    }
+    if (!DashboardLayout_isPageEnabled(layout, dashboardIndex)) return false;
+
+    ModelConfig model;
+    uint8_t modelIndex = 1;
+    if (!SharedState_getActiveModel(model, modelIndex, 0)) return false;
+    model.dashboard.activeDashboard = dashboardIndex;
+    if (!ModelManager_commitActiveModel(
+            modelIndex, model, ACTIVE_MODEL_COMMIT_LIVE_TUNING)) return false;
+    UiManager_setDashboardConfiguration(model.dashboard);
+    return true;
+}
+
 void decodeCommand() {
     importText[importLength] = '\0';
     char *command = importText + strlen(COMMAND_PREFIX);
     if (strcmp(command, "HELLO") == 0) {
         sendReady();
+        return;
+    }
+    if (strcmp(command, "DASHBOARD:GET") == 0) {
+        sendDashboardLayout();
+        return;
+    }
+    if (strncmp(command, "DASHBOARD:SET:", 14) == 0) {
+        DashboardTransferEnvelope &envelope = dashboardEnvelopeScratch;
+        const char *hex = command + 14;
+        const bool okay = decodeDashboardEnvelopeHex(
+                hex, strlen(hex), envelope) &&
+            saveDashboardLayout(envelope);
+        Serial.printf("%s%s:DASHBOARD\n",
+            COMMAND_PREFIX, okay ? "OK" : "ERR");
+        snprintf(statusText, sizeof(statusText), "%s",
+            okay ? "DASHBOARD SAVED FROM COMPANION" :
+                   "COMPANION DASHBOARD REJECTED");
+        redraw();
+        return;
+    }
+    if (strncmp(command, "DASHBOARD:USE:", 14) == 0) {
+        int requested = 0;
+        const bool okay = parseIndex(
+                command + 14,
+                DASHBOARD_CLASSIC_PAGE_INDEX,
+                DASHBOARD_MAX_PAGES - 1,
+                requested) &&
+            selectDashboardForActiveModel((uint8_t)requested);
+        Serial.printf("%s%s:DASHBOARD:USE:%d\n",
+            COMMAND_PREFIX, okay ? "OK" : "ERR", requested);
+        snprintf(statusText, sizeof(statusText), "%s",
+            okay ? "DASHBOARD SELECTED FOR ACTIVE MODEL" :
+                   "DASHBOARD SELECTION REJECTED");
+        redraw();
         return;
     }
     if (strcmp(command, "EXPORT:ALL") == 0) {
